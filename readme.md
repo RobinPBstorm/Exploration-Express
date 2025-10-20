@@ -36,3 +36,43 @@ app.listen(PORT, (err)=> {
     ...
 });
 ```
+
+# Ajouter les routes
+## Créer les controllers
+```js
+const productController = {
+    getAll: async (req, res) => {
+        const products = await productService.getAll();
+        
+        res.json(products);
+    },
+    ...
+}
+export default productController;
+```
+
+## Créer les routers
+
+```js
+const productRouter = Router();
+
+productRouter.route('/')
+    .get(productController.getAll)
+    .post(productController.add);
+
+productRouter.route('/:id')
+    .get(productController.getById)
+    .delete(productController.delete)
+    .put(productController.update);
+
+export default productRouter;
+```
+
+## Intégrer les routers dans le fichier central
+```js
+app.use('api/product',productRouter);
+```
+
+# Créer Service
+
+# Créer Model

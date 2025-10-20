@@ -46,7 +46,7 @@ app.get('{/v1}/exemple-optionnel', (req, res) => {
 
 //  - Via un Router
 app.use('/demo', demoRouter);
-app.use(productRouter);
+app.use('api/product',productRouter);
 
 //! Faire écouter un port au WebServer
 app.listen(PORT, (err)=> {

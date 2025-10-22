@@ -11,10 +11,10 @@ const productController = {
     },
     getById: async (req,res)=>{
         // Donnée de la requete
-        const productId = parseInt(req.params.id);
+        const id = parseInt(req.params.id);
 
         // Interaction des données via le service
-        const product = await productService.getById(productId);
+        const product = await productService.getById(id);
 
         // Si aucun produit trouvé
         if(!product) {
@@ -27,14 +27,13 @@ const productController = {
     },
     add: async (req,res)=>{
         const data = req.body;
-        const productDb = await productService.add(data);
+        const fromDb = await productService.add(data);
 
         res.status(201);
-        res.location('api/product/' + productDb.id);
-        res.json(productDb);
+        res.location('api/product/' + fromDb.id);
+        res.json(fromDb);
     },
-
-     delete: async (req, res) => {
+    delete: async (req, res) => {
         const { id } = req.params;
         const isDeleted = await productService.delete(id);
 
@@ -45,18 +44,48 @@ const productController = {
             res.sendStatus(404);
         }
     },
-
     update: async (req,res)=>{
+        //ou const id = parseInt(req.params.id);
         const { id } = req.params;
         const data = req.body;
 
-        const dataUpdated = await productService.update(id, data);
+        const oldData = await productService.getById(id);
 
-        if(dataUpdated) {
-            res.status(200).json(dataUpdated);
+        if (!oldData) {
+            res.status(404);
+            res.json({message:'produit non trouvé'});
+            return;
         }
-        else {
+
+        try {
+            const dataUpdated = await productService.update(id, data);
+            res.status(200);
+            res.json(dataUpdated);
+        }
+        catch(exeception){
+            res.status(400);
+            res.json(exeception);
+        }
+    },
+    patch: async (req,res) => {
+        const id = parseInt(req.params.id);
+        const oldData = await productService.getById(id);
+        
+        if (!oldData) {
             res.sendStatus(404);
+            return;
+        }
+
+        const data = req.body;
+
+        try {
+            const dataUpdated = await productService.update(id, data);
+            res.status(200);
+            res.json(dataUpdated);
+        }
+        catch(exeception){
+            res.status(400);
+            res.json({message: exeception.message});
         }
     }
 };

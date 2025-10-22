@@ -1,4 +1,4 @@
-import { DataTypes, Sequelize } from "sequelize";
+import { DataTypes, Model, Sequelize } from "sequelize";
 
 export default function productModel (sequelize) {
     const Product = sequelize.define(
@@ -18,8 +18,7 @@ export default function productModel (sequelize) {
             }, 
             price: {
                 type: DataTypes.DECIMAL(10,2),
-                allowNull: false         
-        
+                allowNull: false  
             }
         },{
         // timestamps: true, // default: true pour createdAt et modifiedAt

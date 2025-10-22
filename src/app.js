@@ -1,9 +1,8 @@
 'use strict';
 import express from 'express';
 import morgan from 'morgan';
-import productRouter from './routers/product.router.js';
-import demoRouter from './routers/demo.router.js';
 import db from './models/index.js';
+import apiRouter from './routers/index.js';
 
 //! Variable d'environnement
 const { PORT, NODE_ENV } = process.env;
@@ -23,9 +22,10 @@ db.sequelize.authenticate()
 
 // Sync between models and database (Required DDL right)
 if (NODE_ENV !== 'production') {
-    db.sequelize.sync(
+    db.sequelize.sync({
         // force
-    );
+        alter: true
+    });
 }
 
 //! Middleware
@@ -44,9 +44,18 @@ app.get('{/v1}/exemple-optionnel', (req, res) => {
     res.send('Segement optionnel !')
 });
 
+
 //  - Via un Router
-app.use('/demo', demoRouter);
-app.use('api/product',productRouter);
+
+// sans fichier index.js dans ./router:
+// app.use('/demo', demoRouter);
+// app.use('/api/product',productRouter);
+// app.use('/api/shop',shopRouter);
+
+// avec fichier index.js dans ./router:
+app.use(apiRouter);
+
+
 
 //! Faire écouter un port au WebServer
 app.listen(PORT, (err)=> {
